@@ -1,7 +1,18 @@
 import { bootstrapApplication } from '@angular/platform-browser';
+import { provideServerRendering } from '@angular/platform-server';
 import { App } from './app/app';
-import { config } from './app/app.config.server';
+import { appConfig } from './app/app.config';
 
-const bootstrap = () => bootstrapApplication(App, config);
+// Merge server-specific providers with appConfig
+const serverConfig = {
+  ...appConfig,
+  providers: [
+    ...(appConfig.providers || []),
+    provideServerRendering() // Adds server-side rendering support
+  ]
+};
 
-export default bootstrap;
+// Bootstrap the application with context
+export default async function bootstrap() {
+  return bootstrapApplication(App, serverConfig);
+}

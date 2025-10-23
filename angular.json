@@ -2,11 +2,19 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": false
   },
   "newProjectRoot": "projects",
   "projects": {
     "my-i18n-app": {
+      "i18n": {
+        "sourceLocale": "en",
+        "locales": {
+          "fr": "src/locale/messages.fr.xlf",
+          "es": "src/locale/messages.es.xlf"
+        }
+      },
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -18,23 +26,25 @@
           "options": {
             "browser": "src/main.ts",
             "polyfills": [
-              "zone.js"
+              "zone.js",
+              "@angular/localize/init"
             ],
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "output": "/"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/assets",
+                "output": "assets"
               }
             ],
             "styles": [
               "src/styles.css"
-            ],
-            "server": "src/main.server.ts",
-            "outputMode": "server",
-            "ssr": {
-              "entry": "src/server.ts"
-            }
+            ]
           },
           "configurations": {
             "production": {
@@ -50,15 +60,96 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "localize": ["en", "fr", "es"],
+              "outputPath": "dist/my-i18n-app"
             },
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "localize": ["en"],
+              "outputPath": "dist/my-i18n-app/browser/en"
+            },
+            "en": {
+              "localize": ["en"],
+              "outputPath": "dist/my-i18n-app/browser/en",
+              "baseHref": "/en/",
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public",
+                  "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets/en",
+                  "output": "assets"
+                }
+              ]
+            },
+            "fr": {
+              "localize": ["fr"],
+              "outputPath": "dist/my-i18n-app/browser/fr",
+              "baseHref": "/fr/",
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public",
+                  "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets/fr",
+                  "output": "assets"
+                }
+              ]
+            },
+            "es": {
+              "localize": ["es"],
+              "outputPath": "dist/my-i18n-app/browser/es",
+              "baseHref": "/es/",
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public",
+                  "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets/es",
+                  "output": "assets"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
+        },
+        "server": {
+          "builder": "@angular/build:server",
+          "options": {
+            "outputPath": "dist/my-i18n-app/server",
+            "main": "src/main.server.ts",
+            "tsConfig": "tsconfig.server.json"
+          },
+          "configurations": {
+            "production": {
+              "outputPath": "dist/my-i18n-app/server",
+              "localize": ["en", "fr", "es"]
+            },
+            "en": {
+              "outputPath": "dist/my-i18n-app/server/en",
+              "localize": ["en"]
+            },
+            "fr": {
+              "outputPath": "dist/my-i18n-app/server/fr",
+              "localize": ["fr"]
+            },
+            "es": {
+              "outputPath": "dist/my-i18n-app/server/es",
+              "localize": ["es"]
+            }
+          }
         },
         "serve": {
           "builder": "@angular/build:dev-server",
@@ -68,25 +159,44 @@
             },
             "development": {
               "buildTarget": "my-i18n-app:build:development"
+            },
+            "en": {
+              "buildTarget": "my-i18n-app:build:en"
+            },
+            "fr": {
+              "buildTarget": "my-i18n-app:build:fr"
+            },
+            "es": {
+              "buildTarget": "my-i18n-app:build:es"
             }
           },
           "defaultConfiguration": "development"
         },
         "extract-i18n": {
-          "builder": "@angular/build:extract-i18n"
+          "builder": "@angular/build:extract-i18n",
+          "options": {
+            "outputPath": "src/locale"
+          }
         },
         "test": {
           "builder": "@angular/build:karma",
           "options": {
             "polyfills": [
               "zone.js",
-              "zone.js/testing"
+              "zone.js/testing",
+              "@angular/localize/init"
             ],
             "tsConfig": "tsconfig.spec.json",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "output": "/"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/assets",
+                "output": "assets"
               }
             ],
             "styles": [
